@@ -1,0 +1,78 @@
+-- 工单系统建表脚本（ENV-04 MySQL）
+-- 程序启动时会自动执行等价建表（internal/db/db.go Migrate）；本脚本供手工初始化或审查。
+
+CREATE TABLE IF NOT EXISTS orgs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(128) NOT NULL,
+  parent_id BIGINT NULL,
+  created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  display_name VARCHAR(128) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  org_id BIGINT NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'enabled',
+  created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_roles (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  role VARCHAR(32) NOT NULL,
+  UNIQUE KEY uk_user_role (user_id, role)
+);
+
+CREATE TABLE IF NOT EXISTS tickets (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  no VARCHAR(32) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  state VARCHAR(16) NOT NULL DEFAULT 'pending',
+  priority VARCHAR(4) NOT NULL DEFAULT 'P2',
+  type VARCHAR(64) NOT NULL DEFAULT 'general',
+  creator_id BIGINT NOT NULL,
+  handler_id BIGINT NULL,
+  org_id BIGINT NOT NULL,
+  due_at DATETIME NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  ticket_id BIGINT NOT NULL,
+  author_id BIGINT NOT NULL,
+  content TEXT NOT NULL,
+  created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS attachments (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  ticket_id BIGINT NOT NULL,
+  uploader_id BIGINT NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  file_path VARCHAR(512) NOT NULL,
+  created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  ticket_id BIGINT NOT NULL,
+  content VARCHAR(255) NOT NULL,
+  is_read TINYINT NOT NULL DEFAULT 0,
+  org_id BIGINT NOT NULL,
+  created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  actor_id BIGINT NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  target VARCHAR(128) NOT NULL,
+  detail TEXT,
+  created_at DATETIME NOT NULL
+);
