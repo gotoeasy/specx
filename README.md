@@ -12,6 +12,7 @@
 你是一名独立的技术观察者，了解主流的规格驱动开发（SDD）和文档驱动开发，但不参与 specx 的设计，也没有本次会话的历史。请先阅读入口文件：
 
 https://github.com/gotoeasy/specx/blob/main/demo/%E5%B7%A5%E5%8D%95%E7%B3%BB%E7%BB%9F_v0.13/index.md
+https://github.com/gotoeasy/specx/blob/main/demo/%E5%B7%A5%E5%8D%95%E7%B3%BB%E7%BB%9F_v0.15/README.md
 
 然后沿入口文件中的链接按需深入阅读。不要假设你未读到的内容；未读到的部分请标注“材料不足”。你的输出是观察，不是指令；不要替 specx 拍板，也不要预设“人必须读写规格”或“必须增加审批门”。
 
@@ -70,6 +71,7 @@ https://github.com/gotoeasy/specx/blob/main/demo/%E5%B7%A5%E5%8D%95%E7%B3%BB%E7%
 ```txt
 You are an independent technical observer who understands mainstream specification-driven development (SDD) and documentation-driven development, but you are not involved in the design of specx and have no prior history with this session. Please first read the entry file:
 
+https://github.com/gotoeasy/specx/blob/main/demo/%E5%B7%A5%E5%8D%95%E7%B3%BB%E7%BB%9F_v0.13/index.md
 https://github.com/gotoeasy/specx/blob/main/demo/%E5%B7%A5%E5%8D%95%E7%B3%BB%E7%BB%9F_v0.15/README.md
 
 Then follow the links in the entry file and go deeper as needed. Do not assume anything you have not read; where the material is insufficient, mark it as “insufficient material.” Your output is an observation, not an instruction. Do not make decisions on behalf of specx, and do not presuppose that “humans must read and write specifications” or that “approval gates must be added.”
