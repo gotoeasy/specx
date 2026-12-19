@@ -1,0 +1,774 @@
+{
+  "generatedAt": "2026-12-19T19:16:44",
+  "baseUrl": "http://127.0.0.1:18123",
+  "total": 51,
+  "passed": 51,
+  "failed": 0,
+  "results": [
+    {
+      "seq": 1,
+      "case": "A01",
+      "module": "登录与账号",
+      "spec": "USR-04/USR-02",
+      "desc": "首次 admin/admin123 登录成功",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "body": {
+          "roles": [
+            "admin"
+          ],
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc3NjU0MDIsIm9yZyI6MSwicm9sZXMiOiJhZG1pbiIsInVpZCI6MX0.DBlTNV_JXxXpQ-6G8tjqojFBtrXPUnhOu_hPNJT1ttQ",
+          "userId": 1
+        }
+      }
+    },
+    {
+      "seq": 2,
+      "case": "A02",
+      "module": "登录与账号",
+      "spec": "USR-02",
+      "desc": "错误密码被拒",
+      "result": "PASS",
+      "evidence": {
+        "code": 401,
+        "body": {
+          "error": "账号或密码错误"
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "case": "A03",
+      "module": "登录与账号",
+      "spec": "USR-02",
+      "desc": "不存在账号被拒",
+      "result": "PASS",
+      "evidence": {
+        "code": 401,
+        "body": {
+          "error": "账号或密码错误"
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "case": "B01",
+      "module": "组织管理",
+      "spec": "ORG-01",
+      "desc": "建三层组织树（公司→技术部→一组）",
+      "result": "PASS",
+      "evidence": {
+        "codes": [
+          201,
+          201,
+          201
+        ],
+        "ids": [
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "case": "B02",
+      "module": "组织管理",
+      "spec": "ORG-01/GC-01",
+      "desc": "管理员查看全部组织",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "count": 4
+      }
+    },
+    {
+      "seq": 6,
+      "case": "C01",
+      "module": "用户管理",
+      "spec": "USR-01/PERM-01/ORG-02",
+      "desc": "建用户并分角色（li 处理人/一组，wang 提交人/技术部）",
+      "result": "PASS",
+      "evidence": {
+        "codes": [
+          201,
+          201
+        ],
+        "li": {
+          "id": 2
+        },
+        "wang": {
+          "id": 3
+        }
+      }
+    },
+    {
+      "seq": 7,
+      "case": "C02",
+      "module": "用户管理",
+      "spec": "USR-01",
+      "desc": "管理员查看全部用户",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "count": 3
+      }
+    },
+    {
+      "seq": 8,
+      "case": "B03",
+      "module": "组织管理",
+      "spec": "GC-01",
+      "desc": "非管理员 wang 只见本组织（技术部）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "orgs": [
+          {
+            "id": 3,
+            "name": "技术部",
+            "parentId": 2
+          }
+        ]
+      }
+    },
+    {
+      "seq": 9,
+      "case": "C03",
+      "module": "用户管理",
+      "spec": "GC-01",
+      "desc": "非管理员 wang 只见本组织用户",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "users": [
+          {
+            "id": 3,
+            "username": "wang",
+            "displayName": "王提交",
+            "orgId": 3,
+            "status": "enabled",
+            "roles": null
+          }
+        ]
+      }
+    },
+    {
+      "seq": 10,
+      "case": "B04",
+      "module": "组织管理",
+      "spec": "PERM-01",
+      "desc": "非管理员建组织被拒(403)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "seq": 11,
+      "case": "C04",
+      "module": "用户管理",
+      "spec": "PERM-01",
+      "desc": "非管理员建用户被拒(403)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "seq": 12,
+      "case": "D01",
+      "module": "工单创建与字段",
+      "spec": "TKT-01/03/05a/09",
+      "desc": "提交 P1 工单，编号唯一/状态待处理/SLA+3天",
+      "result": "PASS",
+      "evidence": {
+        "code": 201,
+        "body": {
+          "dueAt": "2026-12-22T19:16:43.2137028+08:00",
+          "id": 1,
+          "no": "TKT-20261219-33d34363"
+        },
+        "expectedDue": "2026-12-22"
+      }
+    },
+    {
+      "seq": 13,
+      "case": "D02",
+      "module": "工单创建与字段",
+      "spec": "TKT-09/05a",
+      "desc": "默认优先级 P2 / 类型 general / SLA+7天",
+      "result": "PASS",
+      "evidence": {
+        "code": 201,
+        "body": {
+          "dueAt": "2026-12-26T19:16:43.2228461+08:00",
+          "id": 2,
+          "no": "TKT-20261219-88381b01"
+        },
+        "expectedDue": "2026-12-26"
+      }
+    },
+    {
+      "seq": 14,
+      "case": "D03",
+      "module": "工单创建与字段",
+      "spec": "TKT-05a",
+      "desc": "P0/P1/P2/P3 SLA 分级 +1/+3/+7/+14 天",
+      "result": "PASS",
+      "evidence": [
+        {
+          "p": "P0",
+          "due": "2026-12-20",
+          "want": "2026-12-20",
+          "code": 201
+        },
+        {
+          "p": "P1",
+          "due": "2026-12-22",
+          "want": "2026-12-22",
+          "code": 201
+        },
+        {
+          "p": "P2",
+          "due": "2026-12-26",
+          "want": "2026-12-26",
+          "code": 201
+        },
+        {
+          "p": "P3",
+          "due": "2027-01-02",
+          "want": "2027-01-02",
+          "code": 201
+        }
+      ]
+    },
+    {
+      "seq": 15,
+      "case": "D04",
+      "module": "工单创建与字段",
+      "spec": "TKT-03",
+      "desc": "非法优先级 P9 被拒(400)",
+      "result": "PASS",
+      "evidence": {
+        "code": 400,
+        "body": {
+          "error": "优先级必须是 P0/P1/P2/P3"
+        }
+      }
+    },
+    {
+      "seq": 16,
+      "case": "D05",
+      "module": "工单创建与字段",
+      "spec": "TKT-01",
+      "desc": "工单列表与详情（字段完整/编号/状态/创建人）",
+      "result": "PASS",
+      "evidence": {
+        "listCode": 200,
+        "listCount": 6,
+        "detailCode": 200,
+        "ticket": {
+          "id": 1,
+          "no": "TKT-20261219-33d34363",
+          "title": "打印机卡纸",
+          "description": "三楼打印机卡纸",
+          "state": "pending",
+          "priority": "P1",
+          "type": "报修",
+          "creatorId": 1,
+          "handlerId": null,
+          "orgId": 1,
+          "dueAt": "2026-12-22T19:16:43.2137028+08:00",
+          "createdAt": "2026-12-19T19:16:43.2137028+08:00",
+          "updatedAt": "2026-12-19T19:16:43.2137028+08:00"
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "case": "F01",
+      "module": "人工指派",
+      "spec": "TKT-04/REL-01/TKT-08",
+      "desc": "管理员指派给 li，li 收到指派通知",
+      "result": "PASS",
+      "evidence": {
+        "assignCode": 200,
+        "assign": {
+          "ok": true
+        },
+        "liNotifications": [
+          {
+            "id": 1,
+            "ticketId": 1,
+            "content": "工单 1 指派给你",
+            "isRead": false,
+            "createdAt": "2026-12-19T19:16:43.3227996+08:00"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 18,
+      "case": "F02",
+      "module": "人工指派",
+      "spec": "GC-01",
+      "desc": "wang 跨组织访问工单详情被拒(403)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403,
+        "body": {
+          "error": "无权访问（数据隔离）"
+        }
+      }
+    },
+    {
+      "seq": 19,
+      "case": "E00",
+      "module": "状态机与流转",
+      "spec": "TKT-01",
+      "desc": "建同组织工单供状态机流转（前置）",
+      "result": "PASS",
+      "evidence": {
+        "code": 201,
+        "body": {
+          "dueAt": "2026-12-26T19:16:43.3300998+08:00",
+          "id": 7,
+          "no": "TKT-20261219-f03b503c"
+        }
+      }
+    },
+    {
+      "seq": 20,
+      "case": "E02",
+      "module": "状态机与流转",
+      "spec": "TKT-02a/PERM-01",
+      "desc": "其他组织用户 wang 接单被拒(403/组织隔离)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "seq": 21,
+      "case": "E01",
+      "module": "状态机与流转",
+      "spec": "TKT-02a①",
+      "desc": "处理人 li 接单→处理中",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "body": {
+          "state": "working"
+        }
+      }
+    },
+    {
+      "seq": 22,
+      "case": "E03",
+      "module": "状态机与流转",
+      "spec": "TKT-02a②",
+      "desc": "处理人 li 报完成→待验证",
+      "result": "PASS",
+      "evidence": {
+        "code": 200
+      }
+    },
+    {
+      "seq": 23,
+      "case": "E05",
+      "module": "状态机与流转",
+      "spec": "TKT-02a/PERM-01",
+      "desc": "非提单人且跨组织 wang 确认关闭被拒(403)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "seq": 24,
+      "case": "E04",
+      "module": "状态机与流转",
+      "spec": "TKT-02a③",
+      "desc": "提单人 li 确认 OK→已关闭",
+      "result": "PASS",
+      "evidence": {
+        "code": 200
+      }
+    },
+    {
+      "seq": 25,
+      "case": "E06",
+      "module": "状态机与流转",
+      "spec": "TKT-02",
+      "desc": "退回原因留空被拒(400)",
+      "result": "PASS",
+      "evidence": {
+        "code": 400
+      }
+    },
+    {
+      "seq": 26,
+      "case": "E08",
+      "module": "状态机与流转",
+      "spec": "TKT-02",
+      "desc": "已关闭工单带原因重开→待处理",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "body": {
+          "state": "pending"
+        }
+      }
+    },
+    {
+      "seq": 27,
+      "case": "E07",
+      "module": "状态机与流转",
+      "spec": "TKT-02/AUDIT-01",
+      "desc": "带原因退回成功",
+      "result": "PASS",
+      "evidence": {
+        "codes": [
+          200,
+          200
+        ],
+        "bodies": [
+          {
+            "state": "working"
+          },
+          {
+            "state": "pending"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 28,
+      "case": "E09",
+      "module": "状态机与流转",
+      "spec": "TKT-02",
+      "desc": "任意态互转（完全可回退，管理员跨组织）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200
+      }
+    },
+    {
+      "seq": 29,
+      "case": "E10",
+      "module": "状态机与流转",
+      "spec": "TKT-02",
+      "desc": "非法状态被拒(400)",
+      "result": "PASS",
+      "evidence": {
+        "code": 400
+      }
+    },
+    {
+      "seq": 30,
+      "case": "E07b",
+      "module": "状态机与流转",
+      "spec": "TKT-02/AUDIT-01",
+      "desc": "退回原因写入审计（谁/何时/改了什么）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "auditHit": true
+      }
+    },
+    {
+      "seq": 31,
+      "case": "G01",
+      "module": "评论",
+      "spec": "TKT-06/TKT-08",
+      "desc": "追加评论，带作者与时点并可回读",
+      "result": "PASS",
+      "evidence": {
+        "code": 201,
+        "commentCode": 200,
+        "comments": [
+          {
+            "id": 1,
+            "ticketId": 1,
+            "authorId": 1,
+            "content": "请补充截图",
+            "createdAt": "2026-12-19T19:16:43.5588822+08:00"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 32,
+      "case": "H01",
+      "module": "附件",
+      "spec": "TKT-07",
+      "desc": "上传附件成功并登记文件名",
+      "result": "PASS",
+      "evidence": {
+        "code": 201,
+        "body": {
+          "fileName": "note.txt"
+        }
+      }
+    },
+    {
+      "seq": 33,
+      "case": "I01",
+      "module": "通知中心",
+      "spec": "TKT-08/02",
+      "desc": "状态变化触发创建人通知",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "count": 1,
+        "sample": [
+          {
+            "id": 9,
+            "ticketId": 1,
+            "content": "工单 1 有新评论",
+            "isRead": false,
+            "createdAt": "2026-12-19T19:16:43.5660413+08:00"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 34,
+      "case": "I02",
+      "module": "通知中心",
+      "spec": "TKT-08",
+      "desc": "标记通知已读生效",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "isRead": true
+      }
+    },
+    {
+      "seq": 35,
+      "case": "I03",
+      "module": "通知中心",
+      "spec": "TKT-08",
+      "desc": "通知携带 ticketId 可跳转工单",
+      "result": "PASS",
+      "evidence": {
+        "sample": [
+          {
+            "id": 9,
+            "ticketId": 1,
+            "content": "工单 1 有新评论",
+            "isRead": false,
+            "createdAt": "2026-12-19T19:16:43.5660413+08:00"
+          }
+        ]
+      }
+    },
+    {
+      "seq": 36,
+      "case": "I04",
+      "module": "通知中心",
+      "spec": "TKT-08/GC-01",
+      "desc": "wang 只见本组织相关通知（无 he 组织工单通知）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "notifs": []
+      }
+    },
+    {
+      "seq": 37,
+      "case": "J01-J04",
+      "module": "图表统计",
+      "spec": "TKT-10①②③④",
+      "desc": "管理员统计四类维度齐全（状态/优先级/人/部门类型/趋势/超时）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "keys": [
+          "byHandler",
+          "byOrg",
+          "byPriority",
+          "byState",
+          "byTrend",
+          "byType",
+          "overdue"
+        ]
+      }
+    },
+    {
+      "seq": 38,
+      "case": "J05",
+      "module": "图表统计",
+      "spec": "TKT-10/GC-01",
+      "desc": "非管理员统计只见本组织（byOrg 仅技术部）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "byOrg": {}
+      }
+    },
+    {
+      "seq": 39,
+      "case": "J06",
+      "module": "图表统计",
+      "spec": "TKT-10/PERM-01",
+      "desc": "管理员统计看全部组织",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "byOrg": {
+          "一组": 1,
+          "默认组织": 6
+        }
+      }
+    },
+    {
+      "seq": 40,
+      "case": "K01",
+      "module": "操作审计",
+      "spec": "AUDIT-01",
+      "desc": "管理员查看审计（谁/何时/改了什么）",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "count": 22
+      }
+    },
+    {
+      "seq": 41,
+      "case": "K02",
+      "module": "操作审计",
+      "spec": "AUDIT-01/PERM-01",
+      "desc": "非管理员查看审计被拒(403)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "seq": 42,
+      "case": "K03",
+      "module": "操作审计",
+      "spec": "USR-05/06/AUDIT-01",
+      "desc": "审计不含明文密码",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "leak": false
+      }
+    },
+    {
+      "seq": 43,
+      "case": "A04",
+      "module": "登录与账号",
+      "spec": "USR-05",
+      "desc": "wang 修改自己密码成功，新密码可用旧密码失效",
+      "result": "PASS",
+      "evidence": {
+        "changeCode": 200,
+        "newLogin": 200,
+        "oldLogin": 401,
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "seq": 44,
+      "case": "A05",
+      "module": "登录与账号",
+      "spec": "USR-05",
+      "desc": "改密旧密码错误被拒",
+      "result": "PASS",
+      "evidence": {
+        "code": 401
+      }
+    },
+    {
+      "seq": 45,
+      "case": "A06",
+      "module": "登录与账号",
+      "spec": "USR-05",
+      "desc": "改密两次不一致被拒",
+      "result": "PASS",
+      "evidence": {
+        "code": 400
+      }
+    },
+    {
+      "seq": 46,
+      "case": "A07",
+      "module": "登录与账号",
+      "spec": "USR-05",
+      "desc": "改密新密码<6位被拒",
+      "result": "PASS",
+      "evidence": {
+        "code": 400
+      }
+    },
+    {
+      "seq": 47,
+      "case": "A08",
+      "module": "登录与账号",
+      "spec": "USR-06",
+      "desc": "管理员重置 wang 密码为 reset123，可登录",
+      "result": "PASS",
+      "evidence": {
+        "resetCode": 200,
+        "reset": {
+          "ok": true,
+          "tempPassword": "reset123"
+        },
+        "tempLogin": 200
+      }
+    },
+    {
+      "seq": 48,
+      "case": "A09",
+      "module": "登录与账号",
+      "spec": "USR-06/PERM-01",
+      "desc": "非管理员 li 重置他人密码被拒(403)",
+      "result": "PASS",
+      "evidence": {
+        "code": 403
+      }
+    },
+    {
+      "seq": 49,
+      "case": "A10",
+      "module": "登录与账号",
+      "spec": "USR-06/05",
+      "desc": "wang 用临时密码登录后自行改密",
+      "result": "PASS",
+      "evidence": {
+        "code": 200
+      }
+    },
+    {
+      "seq": 50,
+      "case": "L01",
+      "module": "数据隔离总检",
+      "spec": "GC-01",
+      "desc": "wang 工单列表只见本组织",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "orgIds": []
+      }
+    },
+    {
+      "seq": 51,
+      "case": "L02",
+      "module": "数据隔离总检",
+      "spec": "GC-01/PERM-01",
+      "desc": "管理员见全部工单",
+      "result": "PASS",
+      "evidence": {
+        "code": 200,
+        "count": 7
+      }
+    }
+  ]
+}

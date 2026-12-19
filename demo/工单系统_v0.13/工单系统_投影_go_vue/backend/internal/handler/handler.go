@@ -550,7 +550,7 @@ func (h *Handler) Stats(c *gin.Context) {
 	// 维度2：按人（处理人）
 	byHandler := map[string]int{}
 	tWhere := strings.Replace(where, " WHERE org_id=?", " WHERE t.org_id=?", 1)
-	rows, _ = h.db.Query(`SELECT COALESCE(u.display_name,'未指派'),COUNT(*) FROM tickets t LEFT JOIN users u ON t.handler_id=u.ID `+tWhere+` GROUP BY t.handler_id`, args...)
+	rows, _ = h.db.Query(`SELECT COALESCE(u.display_name,'未指派'),COUNT(*) FROM tickets t LEFT JOIN users u ON t.handler_id=u.id `+tWhere+` GROUP BY t.handler_id`, args...)
 	if rows != nil {
 		for rows.Next() {
 			var k string
@@ -564,7 +564,7 @@ func (h *Handler) Stats(c *gin.Context) {
 
 	// 维度3：按部门与类型
 	byOrg := map[string]int{}
-	rows, _ = h.db.Query(`SELECT COALESCE(o.name,'未知'),COUNT(*) FROM tickets t LEFT JOIN orgs o ON t.org_id=o.ID `+tWhere+` GROUP BY t.org_id`, args...)
+	rows, _ = h.db.Query(`SELECT COALESCE(o.name,'未知'),COUNT(*) FROM tickets t LEFT JOIN orgs o ON t.org_id=o.id `+tWhere+` GROUP BY t.org_id`, args...)
 	if rows != nil {
 		for rows.Next() {
 			var k string
@@ -590,7 +590,7 @@ func (h *Handler) Stats(c *gin.Context) {
 
 	// 维度4：趋势与超时（TKT-05a SLA）
 	byTrend := map[string]int{}
-	rows, _ = h.db.Query(`SELECT DATE_FORMAT(created_at,'%Y-%m'),COUNT(*) FROM tickets`+where+` GROUP BY DATE_FORMAT(created_at,'%Y-%m')`, args...)
+	rows, _ = h.db.Query(`SELECT strftime('%Y-%m',created_at),COUNT(*) FROM tickets`+where+` GROUP BY strftime('%Y-%m',created_at)`, args...)
 	if rows != nil {
 		for rows.Next() {
 			var k string
@@ -602,10 +602,10 @@ func (h *Handler) Stats(c *gin.Context) {
 		rows.Close()
 	}
 	overdue := 0
-	ow := `SELECT COUNT(*) FROM tickets WHERE due_at < NOW() AND state<>'closed'`
-	oa := args
+	ow := `SELECT COUNT(*) FROM tickets WHERE due_at < ? AND state<>'closed'`
+	oa := append([]interface{}{time.Now()}, args...)
 	if !auth.IsAdmin(p) {
-		ow = `SELECT COUNT(*) FROM tickets WHERE due_at < NOW() AND state<>'closed' AND org_id=?`
+		ow = `SELECT COUNT(*) FROM tickets WHERE due_at < ? AND state<>'closed' AND org_id=?`
 	}
 	if err := h.db.QueryRow(ow, oa...).Scan(&overdue); err != nil {
 		overdue = 0
@@ -656,6 +656,8 @@ func (h *Handler) Register(r *gin.Engine) {
 		secured.POST("/orgs", h.CreateOrg)
 		secured.GET("/users", h.ListUsers)
 		secured.POST("/users", h.CreateUser)
+		secured.POST("/me/password", h.auth.ChangePassword)             // USR-05 修改密码
+		secured.POST("/users/:id/reset-password", h.auth.ResetPassword) // USR-06 管理员重置密码
 
 		secured.GET("/tickets", h.ListTickets)
 		secured.POST("/tickets", h.CreateTicket)

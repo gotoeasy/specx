@@ -6,6 +6,7 @@
         <el-menu-item index="/tickets"><el-icon><Tickets /></el-icon><span>工单</span></el-menu-item>
         <el-menu-item index="/notifications"><el-icon><Bell /></el-icon><span>通知中心</span></el-menu-item>
         <el-menu-item index="/stats"><el-icon><DataAnalysis /></el-icon><span>图表统计</span></el-menu-item>
+        <el-menu-item index="/password"><el-icon><Lock /></el-icon><span>修改密码</span></el-menu-item>
         <el-menu-item v-if="isAdmin()" index="/admin"><el-icon><Setting /></el-icon><span>管理</span></el-menu-item>
       </el-menu>
     </el-aside>

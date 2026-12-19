@@ -14,6 +14,7 @@ const router = createRouter({
         { path: 'tickets', name: 'Tickets', component: () => import('../views/Tickets.vue') },
         { path: 'notifications', name: 'Notifications', component: () => import('../views/Notifications.vue') },
         { path: 'stats', name: 'Stats', component: () => import('../views/Stats.vue') },
+        { path: 'password', name: 'Password', component: () => import('../views/Password.vue') },
         { path: 'admin', name: 'Admin', component: () => import('../views/Admin.vue') }
       ]
     }

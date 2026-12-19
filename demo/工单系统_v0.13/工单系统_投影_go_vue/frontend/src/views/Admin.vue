@@ -20,6 +20,11 @@
             <el-table-column prop="displayName" label="显示名" />
             <el-table-column prop="orgId" label="组织 ID" />
             <el-table-column prop="status" label="状态" />
+            <el-table-column label="操作" width="120">
+              <template #default="{ row }">
+                <el-button size="small" type="warning" @click="doReset(row)">重置密码</el-button>
+              </template>
+            </el-table-column>
           </el-table>
         </el-card>
       </el-tab-pane>
@@ -65,8 +70,8 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { listOrgs, createOrg, listUsers, createUser, listAudit } from '../api'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { listOrgs, createOrg, listUsers, createUser, listAudit, resetPassword } from '../api'
 
 const tab = ref('org')
 const orgs = ref<any[]>([])
@@ -95,5 +100,14 @@ async function doUser() {
     await createUser(userForm.value)
     ElMessage.success('已创建'); userVisible.value = false; load()
   } catch (e:any) { ElMessage.error(e.response?.data?.error || '失败') }
+}
+async function doReset(row: any) {
+  try {
+    await ElMessageBox.confirm(`确认将用户「${row.username}」的密码重置为临时密码？`, '重置密码', { type: 'warning' })
+    const { data } = await resetPassword(row.id)
+    ElMessage.success(`已重置，临时密码：${data.tempPassword || 'reset123'}，请告知本人登录后及时修改`)
+  } catch (e: any) {
+    if (e !== 'cancel' && e !== 'close') ElMessage.error(e.response?.data?.error || '重置失败')
+  }
 }
 </script>

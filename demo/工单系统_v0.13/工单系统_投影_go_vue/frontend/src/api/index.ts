@@ -85,4 +85,9 @@ export const listOrgs = () => api.get<any[]>('/orgs').then(r => r.data)
 export const createOrg = (data: any) => api.post('/orgs', data)
 export const listAudit = () => api.get<any[]>('/audit').then(r => r.data)
 
+// USR-05 修改密码 / USR-06 管理员重置密码
+export const changePassword = (data: { oldPassword: string; newPassword: string; confirmPassword: string }) =>
+  api.post('/me/password', data)
+export const resetPassword = (id: number) => api.post(`/users/${id}/reset-password`, {})
+
 export default api

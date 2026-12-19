@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -149,6 +150,93 @@ func IsAdmin(p Principal) bool {
 // CanSeeOrg 数据可见性（GC-01：按组织隔离，管理员例外）
 func CanSeeOrg(p Principal, orgID int64) bool {
 	return IsAdmin(p) || p.OrgID == orgID
+}
+
+// ChangePassword 本人修改密码（USR-05）：校验当前密码 + 新密码最低 6 位 + 两次一致。
+func (a *Auth) ChangePassword(c *gin.Context) {
+	p, ok := Current(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "未登录"})
+		return
+	}
+	var req struct {
+		OldPassword     string `json:"oldPassword" binding:"required"`
+		NewPassword     string `json:"newPassword" binding:"required"`
+		ConfirmPassword string `json:"confirmPassword" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "参数不完整"})
+		return
+	}
+	if len(req.NewPassword) < 6 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "新密码至少 6 位"})
+		return
+	}
+	if req.NewPassword != req.ConfirmPassword {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "两次输入的新密码不一致"})
+		return
+	}
+	var hash string
+	if err := a.db.QueryRow(`SELECT password_hash FROM users WHERE id=?`, p.UserID).Scan(&hash); err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "账号不存在"})
+		return
+	}
+	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.OldPassword)) != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "当前密码错误"})
+		return
+	}
+	newHash, err := HashPassword(req.NewPassword)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "密码处理失败"})
+		return
+	}
+	if _, err := a.db.Exec(`UPDATE users SET password_hash=? WHERE id=?`, newHash, p.UserID); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "修改失败"})
+		return
+	}
+	// AUDIT-01：谁 / 何时 / 改了什么，不记明文与新密码本身
+	_, _ = a.db.Exec(`INSERT INTO audit_logs(actor_id,action,target,detail,created_at) VALUES(?,?,?,?,?)`,
+		p.UserID, "change_password", fmt.Sprintf("user:%d", p.UserID), "self", time.Now())
+	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+// ResetPassword 管理员重置指定用户密码为临时密码（USR-06）。
+// 限管理员执行（PERM-01）；目标须存在且可见（GC-01 管理员可跨组织）。审计不记明文（AUDIT-01）。
+const TempPassword = "reset123"
+
+func (a *Auth) ResetPassword(c *gin.Context) {
+	p, ok := Current(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "未登录"})
+		return
+	}
+	if !IsAdmin(p) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "仅管理员可重置密码"})
+		return
+	}
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil || id <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "无效用户编号"})
+		return
+	}
+	var n int
+	if err := a.db.QueryRow(`SELECT COUNT(*) FROM users WHERE id=?`, id).Scan(&n); err != nil || n == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"error": "目标用户不存在"})
+		return
+	}
+	hash, err := HashPassword(TempPassword)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "密码处理失败"})
+		return
+	}
+	if _, err := a.db.Exec(`UPDATE users SET password_hash=? WHERE id=?`, hash, id); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "重置失败"})
+		return
+	}
+	// AUDIT-01：记录操作人 / 目标 / 时点，detail 不记临时密码明文
+	_, _ = a.db.Exec(`INSERT INTO audit_logs(actor_id,action,target,detail,created_at) VALUES(?,?,?,?,?)`,
+		p.UserID, "reset_password", fmt.Sprintf("user:%d", id), "by_admin", time.Now())
+	c.JSON(http.StatusOK, gin.H{"ok": true, "tempPassword": TempPassword})
 }
 
 // RandomToken 生成随机标识（用于工单编号等）
